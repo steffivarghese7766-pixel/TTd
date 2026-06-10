@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Launch Buzzer</title>
+<style>
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html,body { height:100%; background:#0a0a0f; }
+
+  .screen {
+    min-height:100vh;
+    background:linear-gradient(135deg,#0a0a0f 0%,#0d1117 100%);
+    display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+    padding:2rem; position:relative; overflow:hidden;
+  }
+
+  .ring-bg { position:absolute; border-radius:50%;
+    border:1px solid rgba(255,255,255,0.04); pointer-events:none; }
+
+  .event-title { color:rgba(255,255,255,0.55); font-size:13px;
+    letter-spacing:0.18em; text-transform:uppercase;
+    margin-bottom:2.5rem; font-weight:500; text-align:center; }
+
+  .buzzer-wrap { position:relative; display:flex;
+    align-items:center; justify-content:center; margin-bottom:2.5rem; }
+
+  .pulse-ring { position:absolute; border-radius:50%;
+    border:2px solid rgba(220,60,60,0.35);
+    animation:pulse-out 2.4s ease-out infinite; pointer-events:none; }
+  .pulse-ring:nth-child(2){animation-delay:.8s;}
+  .pulse-ring:nth-child(3){animation-delay:1.6s;}
+  @keyframes pulse-out{
+    0%{width:200px;height:200px;opacity:.7;}
+    100%{width:360px;height:360px;opacity:0;}}
+
+  .buzzer-btn {
+    width:200px; height:200px; border-radius:50%;
+    background:radial-gradient(circle at 38% 36%,#e84040,#b01c1c 60%,#7a0f0f);
+    border:none; cursor:pointer; position:relative; z-index:2;
+    box-shadow:0 0 0 6px rgba(180,30,30,.18),0 0 0 16px rgba(180,30,30,.08),
+      inset 0 4px 12px rgba(255,255,255,.15),inset 0 -6px 18px rgba(0,0,0,.5);
+    transition:transform .12s,box-shadow .12s;
+    display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:10px;
+    -webkit-tap-highlight-color:transparent; user-select:none;
+  }
+  .buzzer-btn:active {
+    transform:scale(.92);
+    box-shadow:0 0 0 4px rgba(180,30,30,.2),
+      inset 0 2px 6px rgba(255,255,255,.08),inset 0 -3px 10px rgba(0,0,0,.65);}
+
+  .buzzer-icon { font-size:56px; line-height:1; }
+  .buzzer-label { font-size:13px; font-weight:600; letter-spacing:.16em;
+    text-transform:uppercase; color:rgba(255,255,255,.8); }
+
+  .status-bar { display:flex; align-items:center; gap:8px;
+    color:rgba(255,255,255,.4); font-size:13px; letter-spacing:.05em; }
+  .status-dot { width:8px; height:8px; border-radius:50%; background:#2ecc71;
+    animation:blink 1.8s ease-in-out infinite; }
+  @keyframes blink{0%,100%{opacity:1;}50%{opacity:0.3;}}
+
+  /* launched overlay */
+  .overlay { position:fixed; inset:0; background:rgba(10,10,15,.97);
+    display:none; flex-direction:column;
+    align-items:center; justify-content:center; z-index:100; gap:1.5rem; }
+  .overlay.show { display:flex; }
+
+  .check-circle { width:110px; height:110px; border-radius:50%;
+    border:3px solid #2ecc71;
+    display:flex; align-items:center; justify-content:center;
+    animation:pop-in .35s cubic-bezier(.34,1.56,.64,1) both; }
+  @keyframes pop-in{from{transform:scale(0);opacity:0;}to{transform:scale(1);opacity:1;}}
+
+  .check-icon { font-size:54px; color:#2ecc71; line-height:1; }
+
+  .done-title { color:#fff; font-size:24px; font-weight:600;
+    animation:fade-up .4s .2s both; }
+  .done-sub { color:rgba(255,255,255,.4); font-size:14px;
+    animation:fade-up .4s .35s both; }
+  @keyframes fade-up{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+
+  .reset-btn { margin-top:.5rem; padding:12px 32px;
+    border:1px solid rgba(255,255,255,.18); border-radius:40px;
+    background:transparent; color:rgba(255,255,255,.55);
+    font-size:14px; cursor:pointer; letter-spacing:.06em;
+    font-family:inherit; animation:fade-up .4s .5s both;
+    -webkit-tap-highlight-color:transparent; }
+</style>
+</head>
+<body>
+
+<div class="screen">
+  <div class="ring-bg" style="width:520px;height:520px;top:50%;left:50%;transform:translate(-50%,-50%)"></div>
+  <div class="ring-bg" style="width:720px;height:720px;top:50%;left:50%;transform:translate(-50%,-50%)"></div>
+
+  <p class="event-title">The Legacy Story</p>
+
+  <div class="buzzer-wrap">
+    <div class="pulse-ring"></div>
+    <div class="pulse-ring"></div>
+    <div class="pulse-ring"></div>
+    <button class="buzzer-btn" onclick="pressedBuzzer()">
+      <span class="buzzer-icon">▶</span>
+      <span class="buzzer-label">Launch</span>
+    </button>
+  </div>
+
+  <div class="status-bar">
+    <div class="status-dot"></div>
+    <span>Ready to launch</span>
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="check-circle">
+    <span class="check-icon">✓</span>
+  </div>
+  <p class="done-title">Video Launched! 🎬</p>
+  <p class="done-sub">Opening on the display screen…</p>
+  <button class="reset-btn" onclick="reset()">Reset</button>
+</div>
+
+<script>
+  function pressedBuzzer() {
+    if (navigator.vibrate) navigator.vibrate([80, 40, 150]);
+    document.getElementById('overlay').classList.add('show');
+  }
+  function reset() {
+    document.getElementById('overlay').classList.remove('show');
+  }
+</script>
+
+</body>
+</html>
